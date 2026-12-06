@@ -14,6 +14,7 @@ app.use(helmet({
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
       imgSrc: ["'self'", "data:", "https:"],
+      blockAllMixedContent: [],
     },
   },
   crossOriginEmbedderPolicy: false,

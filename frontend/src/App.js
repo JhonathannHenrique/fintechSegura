@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 const API_URL = 'http://localhost:3001/api';
 const BASE_URL = 'http://localhost:3001';
 
-const AlertPopup = ({ message, type, onDismiss }) => {
+const AvisoPopup = ({ message, type, onDismiss }) => {
   useEffect(() => {
     if (message) {
       const timer = setTimeout(onDismiss, 4000);
@@ -353,7 +353,7 @@ const SecureFintech = () => {
   const [transactions, setTransactions] = useState([]);
   const [stats, setStats] = useState({ total_receitas: 0, total_despesas: 0, saldo: 0 });
   const [loading, setLoading] = useState(false);
-  const [alert, setAlert] = useState({ message: '', type: '' });
+  const [aviso, setAviso] = useState({ message: '', type: '' });
   const [confirmation, setConfirmation] = useState({ message: '', onConfirm: null });
   
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
@@ -387,8 +387,8 @@ const SecureFintech = () => {
     }
   }, [user]);
 
-  const showAlert = (message, type) => {
-    setAlert({ message, type });
+  const mostrarAviso = (message, type) => {
+    setAviso({ message, type });
   };
 
   const loadTransactions = async () => {
@@ -398,7 +398,7 @@ const SecureFintech = () => {
       const data = await response.json();
       setTransactions(Array.isArray(data) ? data.sort((a, b) => new Date(b.data) - new Date(a.data)) : []);
     } catch (error) {
-      showAlert('Erro ao carregar transações.', 'error');
+      mostrarAviso('Erro ao carregar transações.', 'error');
     }
   };
 
@@ -409,13 +409,13 @@ const SecureFintech = () => {
       const data = await response.json();
       setStats(data);
     } catch (error) {
-      showAlert('Erro ao carregar estatísticas.', 'error');
+      mostrarAviso('Erro ao carregar estatísticas.', 'error');
     }
   };
 
   const handleLogin = async () => {
     if (!loginForm.email || !loginForm.password) {
-      return showAlert('Preencha todos os campos!', 'error');
+      return mostrarAviso('Preencha todos os campos!', 'error');
     }
 
     setLoading(true);
@@ -432,20 +432,20 @@ const SecureFintech = () => {
         setPage('dashboard');
         setLoginForm({ email: '', password: '' });
       } else {
-        showAlert(data.error || 'Erro ao fazer login.', 'error');
+        mostrarAviso(data.error || 'Erro ao fazer login.', 'error');
       }
     } catch (error) {
-      showAlert('Erro de conexão com o servidor.', 'error');
+      mostrarAviso('Erro de conexão com o servidor.', 'error');
     }
     setLoading(false);
   };
 
   const handleRegister = async () => {
     if (!registerForm.name || !registerForm.email || !registerForm.password) {
-      return showAlert('Preencha todos os campos!', 'error');
+      return mostrarAviso('Preencha todos os campos!', 'error');
     }
     if (registerForm.password !== registerForm.confirmPassword) {
-      return showAlert('As senhas não coincidem!', 'error');
+      return mostrarAviso('As senhas não coincidem!', 'error');
     }
 
     setLoading(true);
@@ -457,21 +457,21 @@ const SecureFintech = () => {
       });
       const data = await response.json();
       if (response.ok) {
-        showAlert('Cadastro realizado com sucesso! Faça o login.', 'success');
+        mostrarAviso('Cadastro realizado com sucesso! Faça o login.', 'success');
         setPage('login');
         setRegisterForm({ name: '', email: '', password: '', confirmPassword: '' });
       } else {
-        showAlert(data.error || 'Erro ao cadastrar.', 'error');
+        mostrarAviso(data.error || 'Erro ao cadastrar.', 'error');
       }
     } catch (error) {
-      showAlert('Erro de conexão com o servidor.', 'error');
+      mostrarAviso('Erro de conexão com o servidor.', 'error');
     }
     setLoading(false);
   };
 
   const handleAddTransaction = async () => {
     if (!transactionForm.description || !transactionForm.amount || !transactionForm.category) {
-      return showAlert('Preencha descrição, valor e categoria!', 'error');
+      return mostrarAviso('Preencha descrição, valor e categoria!', 'error');
     }
 
     setLoading(true);
@@ -489,16 +489,16 @@ const SecureFintech = () => {
     try {
       const response = await fetch(`${API_URL}/transactions`, { method: 'POST', body: formData });
       if (response.ok) {
-        showAlert('Transação adicionada com sucesso!', 'success');
+        mostrarAviso('Transação adicionada com sucesso!', 'success');
         setTransactionForm({ type: 'receita', description: '', amount: '', date: new Date().toISOString().split('T')[0], category: '', receipt: null });
         loadTransactions();
         loadStats();
       } else {
         const data = await response.json();
-        showAlert(data.error || 'Erro ao adicionar transação.', 'error');
+        mostrarAviso(data.error || 'Erro ao adicionar transação.', 'error');
       }
     } catch (error) {
-      showAlert('Erro de conexão com o servidor.', 'error');
+      mostrarAviso('Erro de conexão com o servidor.', 'error');
     }
     setLoading(false);
   };
@@ -515,14 +515,14 @@ const SecureFintech = () => {
     try {
       const response = await fetch(`${API_URL}/transactions/${id}`, { method: 'DELETE' });
       if (response.ok) {
-        showAlert('Transação excluída com sucesso!', 'success');
+        mostrarAviso('Transação excluída com sucesso!', 'success');
         loadTransactions();
         loadStats();
       } else {
-        showAlert('Erro ao excluir transação.', 'error');
+        mostrarAviso('Erro ao excluir transação.', 'error');
       }
     } catch (error) {
-      showAlert('Erro de conexão com o servidor.', 'error');
+      mostrarAviso('Erro de conexão com o servidor.', 'error');
     }
   };
 
@@ -549,10 +549,10 @@ const SecureFintech = () => {
 
   return (
     <div className="font-sans">
-      <AlertPopup 
-        message={alert.message} 
-        type={alert.type} 
-        onDismiss={() => setAlert({ message: '', type: '' })} 
+      <AvisoPopup 
+        message={aviso.message} 
+        type={aviso.type} 
+        onDismiss={() => setAviso({ message: '', type: '' })} 
       />
       <ConfirmationPopup
         message={confirmation.message}
